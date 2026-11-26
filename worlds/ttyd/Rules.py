@@ -6,8 +6,9 @@ from worlds.generic.Rules import add_rule, add_item_rule, forbid_items_for_playe
 from . import StateLogic, location_table, EnemyRandomizer
 from .Boss import parse_json_bosses
 from .Options import Goal, PitItems, BossRandomizer
-from .Data import stars, pit_exclusive_tattle_stars_required, location_to_unit, dazzle_location_names, dazzle_counts
-from .Locations import get_location_ids, get_locations_by_tags, location_id_to_name
+from .Data import stars, pit_exclusive_tattle_stars_required, location_to_unit, dazzle_location_names, dazzle_counts, \
+    limited_tags, limited_tag_items
+from .Locations import get_location_ids, get_locations_by_tags, location_id_to_name, locationName_to_data
 from .Options import PalaceSkip
 
 if typing.TYPE_CHECKING:
@@ -156,6 +157,48 @@ def _build_single_lambda(req: typing.Dict, world: "TTYDWorld") -> typing.Callabl
     expression = build_expression(req)
     # Capture world and StateLogic in the lambda's closure
     return eval(f"lambda state: {expression}", {"world": world, "StateLogic": StateLogic})
+
+
+_area_tag_chapter = {tag: chapter for chapter, tags in limited_tags.items() for tag in tags}
+_limited_item_chapter = {item: chapter for chapter, tags in limited_tags.items()
+                         for tag in tags for item in limited_tag_items[tag]}
+
+
+def get_location_chapter_dependencies(location_name: str, rules: dict,
+                                      _seen: typing.Optional[set[str]] = None) -> set[int]:
+    """Chapters a location depends on: its own chapter/area tags, plus those of every location its
+    rule can_reach and of every item confined to a limited chapter (limited_tag_items), recursively."""
+    seen = set() if _seen is None else _seen
+    if location_name in seen:
+        return set()
+    seen.add(location_name)
+
+    chapters: set[int] = set()
+    location = locationName_to_data.get(location_name)
+    if location is not None:
+        for tag in location.tags:
+            if tag.startswith("chapter_"):
+                chapters.add(int(tag[len("chapter_"):]))
+            elif tag in _area_tag_chapter:
+                chapters.add(_area_tag_chapter[tag])
+
+    def read(requirements):
+        if isinstance(requirements, dict):
+            if "has" in requirements:
+                item = requirements["has"]
+                item = item if isinstance(item, str) else item["item"]
+                if item in _limited_item_chapter:
+                    chapters.add(_limited_item_chapter[item])
+            if "can_reach" in requirements:
+                chapters.update(get_location_chapter_dependencies(requirements["can_reach"], rules, seen))
+            for value in requirements.values():
+                read(value)
+        elif isinstance(requirements, list):
+            for value in requirements:
+                read(value)
+
+    read(rules.get(location_name, {}))
+    return chapters
 
 
 def get_tattle_rules_dict() -> dict[str, typing.List[int]]:

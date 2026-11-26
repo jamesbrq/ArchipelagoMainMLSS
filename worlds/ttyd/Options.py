@@ -1,5 +1,5 @@
 from Options import Range, StartInventoryPool, PerGameCommonOptions, Choice, FreeText, Toggle, DeathLink, \
-    DefaultOnToggle, OptionList
+    DefaultOnToggle, OptionList, OptionError, Removed, TextChoice
 from dataclasses import dataclass
 
 
@@ -528,14 +528,25 @@ class BlockVisibility(Choice):
     default = 1
 
 
-class ExperienceMultiplier(Range):
+class ExperiencePercentage(Range):
     """
-    Multiplies the experience you gain from battles by percentage.
+    The experience you gain from battles, as a percentage: 100 is normal, 200 is double, 0 gives none.
     """
-    display_name = "Experience Multiplier"
+    display_name = "Experience Percentage"
     range_start = 0
     range_end = 1000
     default = 100
+
+
+class ExperienceMultiplier(Removed):
+    """Replaced by experience_percentage."""
+
+    def __init__(self, value: str):
+        # Before v0.14.0 this was a 0-10 multiplier; fail old yamls instead of ignoring the key
+        if value:
+            raise OptionError("experience_multiplier was replaced by experience_percentage, a percentage "
+                              "where 100 is normal EXP (the old 2x is 200). Update your options file.")
+        super().__init__(value)
 
 
 class StartingHP(Range):
@@ -603,6 +614,81 @@ class YoshiColor(Choice):
     default = 0
 
 
+# Preset colours for Mario's hat and pants (RGB); "vanilla" keeps the game's own
+MARIO_COLOR_PRESETS = {
+    "red": (230, 30, 30),
+    "orange": (255, 140, 20),
+    "yellow": (250, 220, 30),
+    "green": (40, 190, 50),
+    "cyan": (40, 210, 220),
+    "blue": (40, 70, 230),
+    "purple": (130, 50, 200),
+    "pink": (255, 120, 190),
+    "white": (245, 245, 245),
+    "gray": (128, 128, 128),
+    "black": (40, 40, 40),
+    "brown": (130, 80, 40),
+}
+
+
+def parse_mario_color(value):
+    """(r, g, b) for a Mario colour option's value: a preset's index, '#RRGGBB', 'RRGGBB' or 'r,g,b'; None for vanilla."""
+    if isinstance(value, int):
+        if value == 0:
+            return None
+        return list(MARIO_COLOR_PRESETS.values())[value - 1]
+    text = str(value).strip().lower()
+    if text in MARIO_COLOR_PRESETS:
+        return MARIO_COLOR_PRESETS[text]
+    if "," in text:
+        parts = [p.strip() for p in text.split(",")]
+        if len(parts) == 3 and all(p.isdigit() and 0 <= int(p) <= 255 for p in parts):
+            return tuple(int(p) for p in parts)
+    else:
+        hexa = text[1:] if text.startswith("#") else text
+        if len(hexa) == 6 and all(c in "0123456789abcdef" for c in hexa):
+            return tuple(int(hexa[i:i + 2], 16) for i in (0, 2, 4))
+    raise OptionError(f"'{value}' is not a colour: use a preset name, '#RRGGBB' or 'r,g,b' (0-255 each)")
+
+
+class MarioColor(TextChoice):
+    """Base for Mario's colour options: a preset, or any colour as '#RRGGBB' or 'r,g,b'."""
+    option_vanilla = 0
+    option_red = 1
+    option_orange = 2
+    option_yellow = 3
+    option_green = 4
+    option_cyan = 5
+    option_blue = 6
+    option_purple = 7
+    option_pink = 8
+    option_white = 9
+    option_gray = 10
+    option_black = 11
+    option_brown = 12
+    default = 0
+
+    @classmethod
+    def validate_text(cls, value: str) -> None:
+        parse_mario_color(value)
+
+
+class MarioHatColor(MarioColor):
+    """
+    The colour of Mario's cap and shirt (in the field; your emblem badges still change it).
+    A preset or any color as "#RRGGBB" or "r,g,b" (each 0-255), e.g. "#3CB4FF" or "60,180,255".
+    """
+    display_name = "Mario Hat Color"
+
+
+class MarioPantsColor(MarioColor):
+    """
+    The colour of Mario's overalls.
+    A preset or any color as "#RRGGBB" or "r,g,b" (each 0-255), e.g. "#3CB4FF" or "60,180,255".
+    """
+    display_name = "Mario Pants Color"
+
+
 class YoshiName(FreeText):
     """
     Set the name of your Yoshi partner.
@@ -610,15 +696,6 @@ class YoshiName(FreeText):
     """
     display_name = "Yoshi Name"
     default = "Yoshi"
-
-
-class ConsoleMode(Toggle):
-    """
-    ONLY ENABLE THIS IF YOU WANT TO PLAY ON CONSOLE.
-    This will disable all Multiplayer features, and cause the game to be patched in a way that is compatible with console play.
-    The game may lose some functionality compared to the PC version when this is enabled, and is intended for users who want to play the mod on console solo.
-    """
-    display_name = "Console Mode"
 
 
 class MultiplayerToggle(DefaultOnToggle):
@@ -641,7 +718,6 @@ class RemoteItems(Toggle):
 @dataclass
 class TTYDOptions(PerGameCommonOptions):
     death_link: DeathLink
-    console_mode: ConsoleMode
     multiplayer: MultiplayerToggle
     remote_items: RemoteItems
     goal: Goal
@@ -692,6 +768,7 @@ class TTYDOptions(PerGameCommonOptions):
     partner_fp: PartnerFP
     music_settings: MusicSettings
     block_visibility: BlockVisibility
+    experience_percentage: ExperiencePercentage
     experience_multiplier: ExperienceMultiplier
     starting_hp: StartingHP
     starting_fp: StartingFP
@@ -701,3 +778,5 @@ class TTYDOptions(PerGameCommonOptions):
     starting_partner: StartingPartner
     yoshi_color: YoshiColor
     yoshi_name: YoshiName
+    mario_hat_color: MarioHatColor
+    mario_pants_color: MarioPantsColor
