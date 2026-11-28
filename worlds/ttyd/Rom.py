@@ -13,7 +13,7 @@ from BaseClasses import Location, ItemClassification
 from worlds.Files import APProcedurePatch, APTokenMixin, APPatchExtension, AutoPatchExtensionRegister
 from .Items import items_by_id, ItemData
 from .Locations import LocationData, locationName_to_data, location_table, location_id_to_name
-from .dol_symbols import dol_addr, dol_file_offset, VERSIONS
+from .dol_symbols import dol_addr, dol_file_offset, VERSIONS, CLIENT_TABLE_OFFSET, client_table
 from .Data import Rels, NEW_RELS, shop_items, item_prices, location_to_unit, shop_names, SEED_OBFUSCATION_KEY
 from .TTYDPatcher import TTYDPatcher
 from .Options import EnemyFormations, EnemyRandomizer, parse_mario_color
@@ -55,6 +55,14 @@ DOL_SOURCE_SHA1 = {
 }
 VERSION_NAMES = {"G8ME01": "USA", "G8MP01": "Europe", "G8MJ01": "Japan"}
 UNIT_PACK_COUNT = 150  # data/units/pack000.rel .. pack149.rel (ttyd-decomp build/G8ME01/ap_packs; EU's and JP's too)
+
+
+def cost_seed_bytes(seed: int, player: int) -> bytes:
+    """The 4 bytes at main.dol 0x244 (APSettings musicSeed) the mod seeds its badge BP / badge FP / partner FP cost
+    randomizers and the music randomizer from: a hash of the seed and slot, so every patch of one seed gets the same
+    costs. The website's browser patcher (static/js/ttyd_patch.js) computes the same bytes from options.json; it used
+    to write random bytes, so players patching the same seed got different costs."""
+    return hashlib.sha256(f"{seed}:{player}".encode("ascii")).digest()[:4]
 
 
 def dol_offset(caller: "TTYDProcedurePatch", key: str, offset: int = 0) -> int:
@@ -228,7 +236,7 @@ class TTYDPatchExtension(APPatchExtension):
         caller.patcher.dol.data.seek(0x243)
         caller.patcher.dol.data.write(seed_options.get("first_attack", 0).to_bytes(1, "big"))
         caller.patcher.dol.data.seek(0x244)
-        caller.patcher.dol.data.write(random.randbytes(4))
+        caller.patcher.dol.data.write(cost_seed_bytes(seed_options["seed"], seed_options["player"]))
         caller.patcher.dol.data.seek(0x248)
         caller.patcher.dol.data.write(seed_options.get("goal_stars", 7).to_bytes(1, "big"))
         caller.patcher.dol.data.seek(0x249)
@@ -294,6 +302,18 @@ class TTYDPatchExtension(APPatchExtension):
         caller.patcher.dol.data.seek(0x294)
         caller.patcher.dol.data.write(bytes(hat or (0, 0, 0)) + bytes(pants or (0, 0, 0))
                                       + bytes(((1 if hat else 0) | (2 if pants else 0),)))
+        # APSettings 0x7C-0x80 (appended after the colours): tattle keeps the turn, no coins dropped after fleeing,
+        # Bump/First Attack in the Pit, Tube Mode without Paper Mode, faster Mario
+        caller.patcher.dol.data.seek(0x29C)
+        caller.patcher.dol.data.write(bytes((seed_options.get("tattle_keeps_turn", 0),
+                                             seed_options.get("keep_coins_when_fleeing", 0),
+                                             seed_options.get("pit_bump_attack", 0),
+                                             seed_options.get("tube_without_paper", 0),
+                                             seed_options.get("faster_mario", 0))))
+        # After APSettings (0x84 bytes from 0x220): the client's main.dol symbols as this build placed them, so a
+        # client from another apworld build still finds them on this disc (dol_symbols.client_table)
+        caller.patcher.dol.data.seek(CLIENT_TABLE_OFFSET)
+        caller.patcher.dol.data.write(client_table(caller.game_version))
         caller.patcher.dol.data.seek(0x260)
         caller.patcher.dol.data.write(seed_options.get("yoshi_name", "Yoshi").encode("utf-8")[0:8] + b"\x00")
         caller.patcher.dol.data.seek(0x292)  # APSettings.startingCoins (stg0_00_init reads it)
@@ -543,12 +563,19 @@ _VERSION_LOCATIONS: Dict[str, Dict[str, LocationData]] = {}
 
 def version_locations(version: str) -> Dict[str, LocationData]:
     """Location name -> LocationData with version's offsets (json/locations.json for US,
-    json/locations_<id>.json for the others)."""
+    json/locations_<id>.json for the others). The locations with no file offsets (json/tattles.json, whose items
+    go to the table at main.dol 0xB00, and the Shadow Queen) are the same on every release and come from the
+    shared table; without them EU and JP got no tattle items at all."""
+    shared = globals()["locationName_to_data"]
     if version == "G8ME01":
-        return globals()["locationName_to_data"]
+        return shared
     if version not in _VERSION_LOCATIONS:
         raw = json.loads(pkgutil.get_data(__name__, f"json/locations_{version}.json").decode("utf-8"))
-        _VERSION_LOCATIONS[version] = {d["name"]: LocationData(**d) for d in raw}
+        table = {d["name"]: LocationData(**d) for d in raw}
+        for name, data in shared.items():
+            if name not in table and not data.offset:
+                table[name] = data
+        _VERSION_LOCATIONS[version] = table
     return _VERSION_LOCATIONS[version]
 
 
@@ -614,8 +641,8 @@ def write_files(world: "TTYDWorld", patch: TTYDProcedurePatch) -> None:
         "player_name": world.multiworld.player_name[world.player],
         "yoshi_name": world.options.yoshi_name.value,
         "yoshi_color": world.options.yoshi_color.value,
-        "mario_hat_color": parse_mario_color(world.options.mario_hat_color.value),
-        "mario_pants_color": parse_mario_color(world.options.mario_pants_color.value),
+        "mario_hat_color": parse_mario_color(world.options.mario_hat_color.value, world.random),
+        "mario_pants_color": parse_mario_color(world.options.mario_pants_color.value, world.random),
         "starting_partner": world.options.starting_partner.value,
         "palace_stars": world.options.palace_stars.value,
         "goal_stars": world.options.goal_stars.value,
@@ -664,6 +691,11 @@ def write_files(world: "TTYDWorld", patch: TTYDProcedurePatch) -> None:
         "remote_items": world.options.remote_items.value,
         "moon_speed": world.options.moon_speed.value,
         "troubles": world.options.troublesanity.value,
+        "tattle_keeps_turn": world.options.tattle_keeps_turn.value,
+        "keep_coins_when_fleeing": world.options.keep_coins_when_fleeing.value,
+        "pit_bump_attack": world.options.pit_bump_attack.value,
+        "tube_without_paper": world.options.tube_without_paper.value,
+        "faster_mario": world.options.faster_mario.value,
     }
 
     buffer = io.BytesIO()

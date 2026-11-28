@@ -38,8 +38,13 @@ def set_rules(world: "TTYDWorld"):
         forbid_items_for_player(world.get_location(location.name), {"Star Piece"}, world.player)
 
     available_pieces = len(get_locations_by_tags(["star_piece", "panel"])) - world.unavailable_star_pieces
+    priority = world.options.priority_locations.value
     for i, location_name in enumerate(dazzle_location_names):
         if location_name in world.disabled_locations:
+            continue
+        # A Dazzle reward costing more than half the Star Pieces gets no progression by default, but a priority
+        # location must get progression: the two together left fill nowhere to put it ("No more spots to place")
+        if location_name in priority:
             continue
         if dazzle_counts[i] > available_pieces // 2:
             add_item_rule(world.get_location(location_name), lambda item: not item.advancement)

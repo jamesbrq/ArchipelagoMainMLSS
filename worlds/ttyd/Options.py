@@ -387,6 +387,42 @@ class FasterMoonSpeed(Toggle):
     display_name = "Faster Moon Speed"
 
 
+class FasterMario(Toggle):
+    """
+    Mario walks and runs 1.5 times as fast.
+    """
+    display_name = "Faster Mario"
+
+
+class TattleKeepsTurn(Toggle):
+    """
+    Tattling an enemy in battle no longer uses up the partner's turn: they can act again right after.
+    """
+    display_name = "Tattle Keeps Turn"
+
+
+class KeepCoinsWhenFleeing(Toggle):
+    """
+    Running away from a battle no longer makes Mario drop coins afterward.
+    """
+    display_name = "Keep Coins When Fleeing"
+
+
+class PitBumpAttack(Toggle):
+    """
+    Bump Attack and First Attack also skip weak enemies' battles in the Pit of 100 Trials.
+    """
+    display_name = "Bump Attack in the Pit"
+
+
+class TubeWithoutPaper(Toggle):
+    """
+    Tube Mode no longer needs Paper Mode to activate.
+    The logic is adjusted to not require paper mode for tube mode checks and regions.
+    """
+    display_name = "Tube Mode Without Paper Mode"
+
+
 class PermanentPeekaboo(Toggle):
     """
     The Peekaboo badge is always active, even when not equipped.
@@ -631,11 +667,14 @@ MARIO_COLOR_PRESETS = {
 }
 
 
-def parse_mario_color(value):
-    """(r, g, b) for a Mario colour option's value: a preset's index, '#RRGGBB', 'RRGGBB' or 'r,g,b'; None for vanilla."""
+def parse_mario_color(value, random=None):
+    """(r, g, b) for a Mario colour option's value: a choice's index, '#RRGGBB', 'RRGGBB' or 'r,g,b'; None for
+    vanilla. The random_rgb choice rolls three values 0-255 with `random` (the world's RNG)."""
     if isinstance(value, int):
         if value == 0:
             return None
+        if value == 13:
+            return tuple(random.randint(0, 255) for _ in range(3))
         return list(MARIO_COLOR_PRESETS.values())[value - 1]
     text = str(value).strip().lower()
     if text in MARIO_COLOR_PRESETS:
@@ -648,11 +687,11 @@ def parse_mario_color(value):
         hexa = text[1:] if text.startswith("#") else text
         if len(hexa) == 6 and all(c in "0123456789abcdef" for c in hexa):
             return tuple(int(hexa[i:i + 2], 16) for i in (0, 2, 4))
-    raise OptionError(f"'{value}' is not a colour: use a preset name, '#RRGGBB' or 'r,g,b' (0-255 each)")
+    raise OptionError(f"'{value}' is not a colour: use one of the choices, '#RRGGBB' or 'r,g,b' (0-255 each)")
 
 
 class MarioColor(TextChoice):
-    """Base for Mario's colour options: a preset, or any colour as '#RRGGBB' or 'r,g,b'."""
+    """Base for Mario's colour options: a preset, random_rgb, or any colour as '#RRGGBB' or 'r,g,b'."""
     option_vanilla = 0
     option_red = 1
     option_orange = 2
@@ -666,6 +705,7 @@ class MarioColor(TextChoice):
     option_gray = 10
     option_black = 11
     option_brown = 12
+    option_random_rgb = 13
     default = 0
 
     @classmethod
@@ -676,7 +716,8 @@ class MarioColor(TextChoice):
 class MarioHatColor(MarioColor):
     """
     The colour of Mario's cap and shirt (in the field; your emblem badges still change it).
-    A preset or any color as "#RRGGBB" or "r,g,b" (each 0-255), e.g. "#3CB4FF" or "60,180,255".
+    A preset, random_rgb (a random colour) or any color as "#RRGGBB" or "r,g,b" (each 0-255),
+    e.g. "#3CB4FF" or "60,180,255".
     """
     display_name = "Mario Hat Color"
 
@@ -684,7 +725,8 @@ class MarioHatColor(MarioColor):
 class MarioPantsColor(MarioColor):
     """
     The colour of Mario's overalls.
-    A preset or any color as "#RRGGBB" or "r,g,b" (each 0-255), e.g. "#3CB4FF" or "60,180,255".
+    A preset, random_rgb (a random colour) or any color as "#RRGGBB" or "r,g,b" (each 0-255),
+    e.g. "#3CB4FF" or "60,180,255".
     """
     display_name = "Mario Pants Color"
 
@@ -737,6 +779,7 @@ class TTYDOptions(PerGameCommonOptions):
     troublesanity: Troublesanity
     dazzle_rewards: DazzleRewards
     pit_items: PitItems
+    tube_without_paper: TubeWithoutPaper
     limit_chapter_logic: LimitChapterLogic
     limit_chapter_eight: LimitChapterEight
     blue_pipe_toggle: BluePipeToggle
@@ -760,9 +803,13 @@ class TTYDOptions(PerGameCommonOptions):
     boss_stat_scaling: BossStatScaling
     boss_scaling_nerfs: BossScalingNerfs
     moon_speed: FasterMoonSpeed
+    faster_mario: FasterMario
     permanent_peekaboo: PermanentPeekaboo
     full_run_bar: FullRunBar
+    tattle_keeps_turn: TattleKeepsTurn
+    keep_coins_when_fleeing: KeepCoinsWhenFleeing
     first_attack: ZeroBPFirstAttack
+    pit_bump_attack: PitBumpAttack
     badge_bp: BadgeBP
     badge_fp: BadgeFP
     partner_fp: PartnerFP

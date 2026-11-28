@@ -17,7 +17,8 @@ from NetUtils import NetworkItem, ClientStatus
 from . import Ghosts
 from .Data import location_gsw_info, location_to_unit, GSWType, INGREDIENT_UNLOCK_FLAGS, SEED_OBFUSCATION_KEY
 from .Items import items_by_id
-from .dol_symbols import dol_addr, set_version, current_version, VERSIONS
+from .dol_symbols import (dol_addr, set_version, current_version, VERSIONS, set_disc_table, disc_table_in_use,
+                          CLIENT_TABLE_OFFSET, CLIENT_TABLE_SIZE)
 
 from .ttyd_runtime import (
     _on_ghost_disconnect,
@@ -98,6 +99,9 @@ except ModuleNotFoundError:
     from CommonClient import CommonContext as cmmCtx
     tracker_loaded = False
 
+_warned_no_disc_table = False
+
+
 def validate_connection() -> bool:
     """Verify DME is hooked to TTYD by checking the GameCube disc Game ID in memory."""
     try:
@@ -105,9 +109,19 @@ def validate_connection() -> bool:
         version = SUPPORTED_GAME_IDS.get(game_id)
         if version is None:
             return False
-        if version != current_version():  # a release other than the last one: its addresses
+        changed = version != current_version()  # a release other than the last one: its addresses
+        if changed:
             set_version(version)
+        # The disc's own symbol table (written by the apworld that patched it): main.dol's layout moves with every
+        # build, so this install's table only fits discs it patched itself
+        raw = dolphin.read_bytes(0x80003000 + CLIENT_TABLE_OFFSET, CLIENT_TABLE_SIZE)  # file offset -> RAM
+        if set_disc_table(raw) or changed:
             _resolve_addresses()
+        global _warned_no_disc_table
+        if not disc_table_in_use() and not _warned_no_disc_table:
+            _warned_no_disc_table = True
+            logger.warning("This disc was patched by an older apworld than the client's. If the client reports "
+                           "errors reading the game, patch the disc again with this apworld.")
         return True
     except Exception:
         return False
