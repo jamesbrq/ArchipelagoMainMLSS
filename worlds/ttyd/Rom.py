@@ -315,7 +315,8 @@ class TTYDPatchExtension(APPatchExtension):
         caller.patcher.dol.data.seek(CLIENT_TABLE_OFFSET)
         caller.patcher.dol.data.write(client_table(caller.game_version))
         caller.patcher.dol.data.seek(0x260)
-        caller.patcher.dol.data.write(seed_options.get("yoshi_name", "Yoshi").encode("utf-8")[0:8] + b"\x00")
+        caller.patcher.dol.data.write(yoshi_name_bytes(seed_options.get("yoshi_name", "Yoshi"), caller.game_version)
+                                      + b"\x00")
         caller.patcher.dol.data.seek(0x292)  # APSettings.startingCoins (stg0_00_init reads it)
         caller.patcher.dol.data.write(int.to_bytes(seed_options.get("starting_coins", 100), 2, "big"))
         # No REL loader (US.bin at 0x1888 + branch at 0x6CE38) any more: the mod is part of main.dol
@@ -797,6 +798,55 @@ def locations_to_dict(locations: Iterable[Location]) -> Dict[str, Tuple]:
         else:
             result[location.name] = (0, 0, 0)
     return result
+
+# Yoshi's name is drawn with the game's message font, so a '<' starts a message command: one with no closing '>'
+# (a "<3") makes msgGetCommand return NULL and FontGetMessageWidth crash on the party menu. The font has no '<' or
+# '>' glyphs anyway. The name lives in a 16-byte pouch field (pouchSetYoshiName's strcpy).
+YOSHI_NAME_MAX_CHARS = 8
+YOSHI_NAME_MAX_BYTES = 15
+# US/EU font (papermarioset_US/EU.bfn, CP-1252 positions): ASCII without '<' '>', and the accented letters and
+# punctuation it draws as CP-1252 does. Its symbols sit on other CP-1252 slots: 0xD0 heart, 0xD8 note, 0xDE star.
+_YOSHI_LATIN = set(" !\"#$%&'()*+,-./0123456789:;=?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~"
+                   "‚„Œ‘’“”œ¡«»¿ÀÁÂÄÇÈÉÊËÌÍÎÏÑÒÓÔÖ×ÙÚÛÜßàáâäçèéêëìíîïñòóôöùúûü")
+_YOSHI_LATIN_SYMBOLS = {"heart": b"\xD0", "note": b"\xD8", "star": b"\xDE"}
+# JP font (papermarioset_JPN.bfn, Shift-JIS): no heart, so a heart becomes its note
+_YOSHI_JP_SYMBOLS = {"heart": "♪".encode("shift_jis"), "note": "♪".encode("shift_jis"),
+                     "star": "☆".encode("shift_jis")}
+_YOSHI_JP_KANA = set(chr(c) for c in list(range(0x3041, 0x3094)) + list(range(0x30A1, 0x30F5)) + [0x30FC]) \
+    - set("ゎゐゑヮヰヱ")
+_YOSHI_SYMBOL_CHARS = {"♥": "heart", "♡": "heart", "❤": "heart", "💕": "heart", "💖": "heart", "💗": "heart",
+                       "♪": "note", "♫": "note", "☆": "star", "★": "star"}
+
+
+def yoshi_name_bytes(name: str, game_version: str) -> bytes:
+    """Yoshi's name as the game's font draws it (without the terminator): "<3" and heart characters become the
+    font's heart, characters it can't draw are dropped, and an empty result falls back to "Yoshi"."""
+    jp = game_version == "G8MJ01"
+    symbols = _YOSHI_JP_SYMBOLS if jp else _YOSHI_LATIN_SYMBOLS
+    out = []
+    i = 0
+    while i < len(name):
+        if name.startswith("<3", i):
+            out.append(symbols["heart"])
+            i += 2
+            continue
+        ch = name[i]
+        i += 1
+        if ch in _YOSHI_SYMBOL_CHARS:
+            out.append(symbols[_YOSHI_SYMBOL_CHARS[ch]])
+        elif jp and (ch.isascii() and ch in _YOSHI_LATIN or ch in _YOSHI_JP_KANA):
+            out.append(ch.encode("shift_jis"))
+        elif not jp and ch in _YOSHI_LATIN:
+            out.append(ch.encode("cp1252"))
+    result = b""
+    for chars, piece in enumerate(out):
+        if chars >= YOSHI_NAME_MAX_CHARS or len(result) + len(piece) > YOSHI_NAME_MAX_BYTES:
+            break
+        result += piece
+    if not result.strip(b" "):
+        return b"Yoshi"
+    return result
+
 
 def sanitize_string(input_string) -> str:
     input_string = input_string.replace('\\', '\\\\') # Use the built in heart symbol and make sure escape sequences don't happen
