@@ -390,8 +390,7 @@ class FasterMoonSpeed(Toggle):
 class FasterMario(Toggle):
     """
     Mario walks and runs 1.5 times as fast.
-    Running jumps also carry farther, which can reach some ledges and items earlier than logic expects;
-    logic does not account for this.
+    Logic does not account for this.
     """
     display_name = "Faster Mario"
 
@@ -737,8 +736,6 @@ class YoshiName(FreeText):
     """
     Set the name of your Yoshi partner.
     This has a maximum length of 8 characters.
-    "<3" or a heart becomes the game's heart symbol (the Japanese version has none and shows a music note).
-    Characters the game's font can't show, including < and >, are left out.
     """
     display_name = "Yoshi Name"
     default = "Yoshi"
