@@ -3,7 +3,7 @@
 main.dol is rebuilt from the decomp with the mod linked in, so code and data can sit at other
 addresses than in the vanilla game (dead-stripping, other versions). Rom.py and the client use these
 symbols plus offsets instead of fixed numbers. data/dol_symbols.json is generated from the build's
-MarioSt.elf by ttyd-decomp ap/tools/dol_symbols.py (keys in data/dol_symbols.keys).
+MarioSt.elf by ttyd-decomp ap/tools/dol_symbols.py (keys in ttyd-decomp ap/dol_symbols.keys).
 """
 
 import json
