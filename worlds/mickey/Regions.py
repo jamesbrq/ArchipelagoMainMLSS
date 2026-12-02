@@ -125,6 +125,29 @@ def connect_minigame_exits(world: "MickeyWorld") -> None:
         exit.access_rule = lambda state: True
 
 
+def _replay_entrances(world: "MickeyWorld", candidates: dict[str, EntranceData],
+                      connections: dict[str, str]) -> None:
+    """Reconnect doors exactly as the tracked slot recorded them.
+
+    Universal Tracker regeneration: no GER, no solvability search -- the
+    stored pairings passed both at generation, and rolling here (on a
+    different multiworld seed) would produce a different layout than the
+    seed being tracked. The post-steps are the same deterministic ones the
+    real shuffle runs, so locks and arrival restrictions land identically.
+    """
+    from .Rules import assign_shuffled_locks, restrict_secondary_arrivals
+    world.entrance_connections.update(connections)
+    for name in candidates:
+        entrance = world.multiworld.get_entrance(name, world.player)
+        entrance.connected_region.entrances.remove(entrance)
+        entrance.connected_region = None
+    for source, target in connections.items():
+        entrance = world.multiworld.get_entrance(source, world.player)
+        entrance.connect(world.created_regions[candidates[target].frm])
+    assign_shuffled_locks(world)
+    restrict_secondary_arrivals(world)
+
+
 def shuffle_entrances(world: "MickeyWorld") -> None:
     """Shuffle audited doorways, keeping locked and unlocked endpoints separate."""
     mode = world.options.entrance_shuffle
@@ -132,7 +155,10 @@ def shuffle_entrances(world: "MickeyWorld") -> None:
         return
     locked = {name for door in world.locked_doors for name in door['entrances']}
     candidates = {e.name: e for e in all_entrances if e.doorway}
-    if candidates:
+    passthrough = getattr(world, "ut_passthrough", None)
+    if candidates and passthrough is not None:
+        _replay_entrances(world, candidates, passthrough["entrance_connections"])
+    elif candidates:
         from .Rules import assign_shuffled_locks, restrict_secondary_arrivals, _solvable
         requirements = dict(world.entrance_requirements)
         access_rules = {name: world.multiworld.get_entrance(name, world.player).access_rule

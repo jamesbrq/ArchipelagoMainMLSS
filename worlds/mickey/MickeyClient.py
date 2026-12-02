@@ -6,10 +6,6 @@ import subprocess
 import sys
 import Patch
 import Utils
-from .lib import setup_dme_path
-
-setup_dme_path()
-import dolphin_memory_engine_mickey as dolphin
 from settings import get_settings
 
 from CommonClient import CommonContext, server_loop
@@ -18,6 +14,7 @@ from .Items import ITEM_KINDS, TRICK_ITEM_IDS, DOOR_ITEM_IDS
 from Utils import gui_enabled
 
 logger = logging.getLogger('Client')
+dolphin = None
 
 
 NET = 0x80004D00
@@ -150,6 +147,12 @@ class MickeyContext(CommonContext):
 
 
 async def game_watcher(ctx):
+    global dolphin
+    if dolphin is None:
+        from .lib import setup_dme_path
+        setup_dme_path()
+        import dolphin_memory_engine_mickey as dolphin
+
     connected = None
     last_sent = None
     while not ctx.exit_event.is_set():

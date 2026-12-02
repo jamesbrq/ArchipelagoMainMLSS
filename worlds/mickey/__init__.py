@@ -101,8 +101,38 @@ class MickeyWorld(World):
     entrance_requirements: dict[str, Any]
     entrance_connections: dict[str, str]
     door_locks: dict[str, int]
+    # Universal Tracker regeneration: the connected slot's data, else None.
+    # When set, every roll (trick costs, locked doors, entrance pairings) is
+    # replayed from it instead of drawn from the RNG -- a UT regen runs on a
+    # different multiworld seed, so rolling would produce a different layout
+    # than the seed being tracked.
+    ut_passthrough: dict[str, Any] | None = None
+
+    @staticmethod
+    def interpret_slot_data(slot_data: dict[str, Any]) -> dict[str, Any]:
+        """Universal Tracker: returning the slot data asks UT to regenerate
+        this world with it available in multiworld.re_gen_passthrough."""
+        return slot_data
 
     def generate_early(self) -> None:
+        passthroughs = getattr(self.multiworld, "re_gen_passthrough", None)
+        if passthroughs:
+            self.ut_passthrough = passthroughs.get(self.game)
+        if self.ut_passthrough:
+            # Restore every logic-affecting option from the tracked slot, so
+            # a tracker needs no yaml to agree with the server. Cosmetic and
+            # roll-mode options are irrelevant: the rolls themselves replay.
+            for option, key in (
+                (self.options.tricks, "tricks"),
+                (self.options.trick_checks, "trick_checks"),
+                (self.options.hidden_hats, "hidden_hats"),
+                (self.options.shards_required, "shards_required"),
+                (self.options.locked_doors, "locked_door_mode"),
+                (self.options.locked_door_count, "locked_door_count"),
+                (self.options.starting_star_containers, "starting_star_containers"),
+                (self.options.entrance_shuffle, "entrance_shuffle"),
+            ):
+                option.value = self.ut_passthrough[key]
         self.disabled_locations = set()
         self.entrance_connections = {}
         self.door_locks = {}

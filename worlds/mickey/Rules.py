@@ -269,25 +269,30 @@ def _resolve_scene_requirements(locations, entrances):
 def _shuffle_trick_costs(world: "MickeyWorld", tricks: dict[str, Any],
                          locations: dict, entrances: dict) -> dict[str, int]:
     vanilla = {tid: rec["cost"] for tid, rec in tricks.items()}
+    passthrough = getattr(world, "ut_passthrough", None)
     mode = world.options.trick_cost_shuffle
-    if mode == mode.option_off:
+    if passthrough is not None:
+        # Universal Tracker regeneration: replay the tracked slot's costs
+        # instead of rolling. They passed the sequence budget at generation.
+        assigned = {tid: passthrough["trick_costs"][tid] for tid in vanilla}
+    elif mode == mode.option_off:
         return vanilla
-
-    ids = sorted(vanilla)
-    sequences = [sequence for rec in tricks.values()
-                 for sequence in [rec.get('cost_sequence', []),
-                                  *rec.get('location_cost_sequences', {}).values()]]
-    while True:
-        if mode == mode.option_shuffle:
-            # Preserve the vanilla multiset of active trick costs.
-            costs = [vanilla[t] for t in ids]
-            world.random.shuffle(costs)
-            assigned = dict(zip(ids, costs))
-        else:
-            assigned = {t: world.random.randint(1, 6) for t in ids}
-        if all(sum(assigned[t] for t in sequence) <= item_table['Star Container'].frequency
-               for sequence in sequences):
-            break
+    else:
+        ids = sorted(vanilla)
+        sequences = [sequence for rec in tricks.values()
+                     for sequence in [rec.get('cost_sequence', []),
+                                      *rec.get('location_cost_sequences', {}).values()]]
+        while True:
+            if mode == mode.option_shuffle:
+                # Preserve the vanilla multiset of active trick costs.
+                costs = [vanilla[t] for t in ids]
+                world.random.shuffle(costs)
+                assigned = dict(zip(ids, costs))
+            else:
+                assigned = {t: world.random.randint(1, 6) for t in ids}
+            if all(sum(assigned[t] for t in sequence) <= item_table['Star Container'].frequency
+                   for sequence in sequences):
+                break
 
     for tid, rec in tricks.items():
         cost = assigned[tid]
@@ -304,6 +309,20 @@ def _shuffle_trick_costs(world: "MickeyWorld", tricks: dict[str, Any],
 def _choose_locks(world: "MickeyWorld", doors: list[dict[str, Any]],
                   locations: dict, entrances: dict
                   ) -> list[dict[str, Any]]:
+    passthrough = getattr(world, "ut_passthrough", None)
+    if passthrough is not None:
+        # Universal Tracker regeneration: replay the tracked slot's door
+        # set, in its recorded order, and skip the solvability search --
+        # the layout already passed it at generation.
+        by_id = {d["id"]: d for d in doors}
+        chosen = [by_id[door_id] for door_id in passthrough["locked_doors"]]
+        locs, ents = _apply_locks(doors, chosen, locations, entrances)
+        locations.clear()
+        locations.update(locs)
+        entrances.clear()
+        entrances.update(ents)
+        return chosen
+
     pool = [d for d in doors if d["pool"]]
     vanilla = [d for d in pool if d["vanilla_locked"]]
     count = world.options.locked_door_count.value

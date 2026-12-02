@@ -16,9 +16,9 @@ from worlds.Files import APProcedurePatch, APPatchExtension, AutoPatchExtensionR
 
 from .Items import items_by_id
 from .MickeyPatcher import MickeyPatcher
+from .lib import setup_gclib_path
 from .Rules import load_rules
 from .Regions import all_entrances
-from gclib import fs_helpers as fs
 
 
 def resource(name: str) -> bytes:
@@ -109,6 +109,9 @@ class MickeyPatchExtension(APPatchExtension):
 
     @staticmethod
     def patch_mod(caller):
+        setup_gclib_path()
+        from gclib_mickey import fs_helpers as fs
+
         caller.report('Applying the bundled Mickey mod...')
         patcher = caller.patcher
         costumes = load_json('patches/costumes.json')
@@ -125,6 +128,9 @@ class MickeyPatchExtension(APPatchExtension):
 
     @staticmethod
     def patch_items(caller):
+        setup_gclib_path()
+        from gclib_mickey import fs_helpers as fs
+
         caller.report('Writing item placements and seed settings into the ISO...')
         patcher, descriptor = caller.patcher, caller.descriptor
         template = load_template()

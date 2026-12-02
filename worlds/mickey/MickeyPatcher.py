@@ -2,13 +2,13 @@
 
 from .lib import setup_gclib_path
 
-setup_gclib_path()
-from gclib.gcm import GCM
-from gclib import fs_helpers as fs
-
 
 class MickeyPatcher:
     def __init__(self, base, manifest):
+        setup_gclib_path()
+        from gclib_mickey.gcm import GCM
+        from gclib_mickey import fs_helpers as fs
+
         with open(base, 'rb') as stream:
             header = fs.read_bytes(stream, 0, 0x20)
         if len(header) != 0x20 or header[:8] != b'GDME01\0\0' or header[0x1c:] != bytes.fromhex('c2339f3d'):
