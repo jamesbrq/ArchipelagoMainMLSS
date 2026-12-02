@@ -54,7 +54,7 @@ DOL_SOURCE_SHA1 = {
     "cf559d97fef1b3efb8788126250aee88f0491410": "G8MJ01",  # Japan
 }
 VERSION_NAMES = {"G8ME01": "USA", "G8MP01": "Europe", "G8MJ01": "Japan"}
-UNIT_PACK_COUNT = 150  # data/units/pack000.rel .. pack149.rel (ttyd-decomp build/G8ME01/ap_packs; EU's and JP's too)
+UNIT_PACK_COUNT = 150  # data/units/pack000.rel.bsdiff4 .. pack149.rel.bsdiff4 (ttyd-decomp ship.py; EU's and JP's too)
 
 
 def cost_seed_bytes(seed: int, player: int) -> bytes:
@@ -351,11 +351,25 @@ class TTYDPatchExtension(APPatchExtension):
         # Battle units: one small REL per unit family (and per area variant), built from the decomp
         # (ttyd-decomp ap/tools/unit_packs.py). Every battle's units come from them: the area RELs no
         # longer carry their own. The mod loads a battle's packs when it starts and frees them after.
+        # Each pack ships as a bsdiff4 patch against the disc REL of its area (data/units/index.json:
+        # pack -> {"base": <area>, "sha1": <that disc REL's SHA-1>}), rebuilt here from the player's disc.
         caller.patcher.iso.add_new_directory("files/mod/units")
+        unit_index = json.loads(version_data(caller, "units/index.json"))
+        bases = {}
         for index in range(UNIT_PACK_COUNT):
             name = f"pack{index:03d}.rel"
-            caller.patcher.iso.add_new_file(f"files/mod/units/{name}",
-                                            io.BytesIO(version_data(caller, f"units/{name}")))
+            entry = unit_index[name]
+            base = entry["base"]
+            if base not in bases:  # read_file_data reads the disc itself, not the patched RELs
+                stream = caller.patcher.iso.read_file_data(f"files/rel/{base}.rel")
+                stream.seek(0)
+                bases[base] = stream.read()
+                if hashlib.sha1(bases[base]).hexdigest() != entry["sha1"]:
+                    raise Exception(f"files/rel/{base}.rel is not the original "
+                                    f"{VERSION_NAMES[caller.game_version]} file; patch a clean Paper Mario: "
+                                    f"The Thousand-Year Door ({VERSION_NAMES[caller.game_version]}) image.")
+            pack = bsdiff4.patch(bases[base], version_data(caller, f"units/{name}.bsdiff4"))
+            caller.patcher.iso.add_new_file(f"files/mod/units/{name}", io.BytesIO(pack))
         caller.patcher.iso.add_new_file("files/mod/enemies.bin", io.BytesIO(caller.get_file("enemies.bin")))
         caller.patcher.iso.add_new_file("files/mod/bosses.bin", io.BytesIO(caller.get_file("bosses.bin")))
         caller.patcher.iso.add_new_file("files/mod/tracker.bin", io.BytesIO(caller.get_file("tracker.bin")))
