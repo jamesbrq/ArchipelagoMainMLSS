@@ -4,7 +4,7 @@
     "id": 78780000,
     "rel": "gor",
     "offsets": [
-      "0x1AC24"
+      "0x1AC1C"
     ],
     "vanilla_item": 77772092,
     "tags": [
@@ -19,7 +19,7 @@
     "id": 78780001,
     "rel": "gor",
     "offsets": [
-      "0x1DD50"
+      "0x1DD48"
     ],
     "vanilla_item": 77772177,
     "tags": [
@@ -35,7 +35,7 @@
     "id": 78780706,
     "rel": "gor",
     "offsets": [
-      "0x1DD8C"
+      "0x1DD84"
     ],
     "vanilla_item": 77772177,
     "tags": [
@@ -51,7 +51,7 @@
     "id": 78780002,
     "rel": "gor",
     "offsets": [
-      "0x25780"
+      "0x25778"
     ],
     "vanilla_item": 77772078,
     "tags": [
@@ -66,7 +66,7 @@
     "id": 78780004,
     "rel": "gor",
     "offsets": [
-      "0x207F8"
+      "0x207F0"
     ],
     "vanilla_item": 77772124,
     "tags": [
@@ -81,8 +81,8 @@
     "id": 78780003,
     "rel": "gor",
     "offsets": [
-      "0x24680",
-      "0x246B0"
+      "0x24678",
+      "0x246A8"
     ],
     "vanilla_item": 77772059,
     "tags": [
@@ -99,8 +99,8 @@
     "id": 78780019,
     "rel": "gor",
     "offsets": [
-      "0x24690",
-      "0x246C0"
+      "0x24688",
+      "0x246B8"
     ],
     "vanilla_item": 77772068,
     "tags": [
@@ -117,8 +117,8 @@
     "id": 78780023,
     "rel": "gor",
     "offsets": [
-      "0x24670",
-      "0x246A0"
+      "0x24668",
+      "0x24698"
     ],
     "vanilla_item": 77772088,
     "tags": [
@@ -135,8 +135,8 @@
     "id": 78780030,
     "rel": "gor",
     "offsets": [
-      "0x24668",
-      "0x24698"
+      "0x24660",
+      "0x24690"
     ],
     "vanilla_item": 77772120,
     "tags": [
@@ -153,8 +153,8 @@
     "id": 78780041,
     "rel": "gor",
     "offsets": [
-      "0x24688",
-      "0x246B8"
+      "0x24680",
+      "0x246B0"
     ],
     "vanilla_item": 77772169,
     "tags": [
@@ -171,7 +171,7 @@
     "id": 78780045,
     "rel": "gor",
     "offsets": [
-      "0x29C6C"
+      "0x29C64"
     ],
     "vanilla_item": 77772177,
     "tags": [
@@ -187,7 +187,7 @@
     "id": 78780046,
     "rel": "gor",
     "offsets": [
-      "0x29C90"
+      "0x29C88"
     ],
     "vanilla_item": 77772177,
     "tags": [
@@ -203,7 +203,7 @@
     "id": 78780047,
     "rel": "gor",
     "offsets": [
-      "0x29CA4"
+      "0x29C9C"
     ],
     "vanilla_item": 77772177,
     "tags": [
@@ -219,7 +219,7 @@
     "id": 78780048,
     "rel": "gor",
     "offsets": [
-      "0x29CCC"
+      "0x29CC4"
     ],
     "vanilla_item": 77772177,
     "tags": [
@@ -235,7 +235,7 @@
     "id": 78780049,
     "rel": "gor",
     "offsets": [
-      "0x29CF4"
+      "0x29CEC"
     ],
     "vanilla_item": 77772177,
     "tags": [
@@ -251,8 +251,8 @@
     "id": 78780053,
     "rel": "gor",
     "offsets": [
-      "0x24678",
-      "0x246A8"
+      "0x24670",
+      "0x246A0"
     ],
     "vanilla_item": 77772193,
     "tags": [
@@ -269,7 +269,7 @@
     "id": 78780055,
     "rel": "gor",
     "offsets": [
-      "0x26B2C"
+      "0x26B24"
     ],
     "vanilla_item": 77772190,
     "tags": [
@@ -284,7 +284,7 @@
     "id": 78780060,
     "rel": "gor2",
     "offsets": [
-      "0x20B9C"
+      "0x20B94"
     ],
     "vanilla_item": 77772147,
     "tags": [
@@ -299,7 +299,7 @@
     "id": 78780061,
     "rel": "gor2",
     "offsets": [
-      "0x23D50"
+      "0x23D48"
     ],
     "vanilla_item": 77772046,
     "tags": [
@@ -314,7 +314,7 @@
     "id": 78780062,
     "rel": "gor2",
     "offsets": [
-      "0x245D0"
+      "0x245C8"
     ],
     "vanilla_item": 77772162,
     "tags": [
@@ -330,7 +330,7 @@
     "id": 78780708,
     "rel": "gor2",
     "offsets": [
-      "0x24618"
+      "0x24610"
     ],
     "vanilla_item": 77772162,
     "tags": [
@@ -346,7 +346,7 @@
     "id": 78780707,
     "rel": "gor2",
     "offsets": [
-      "0x245F4"
+      "0x245EC"
     ],
     "vanilla_item": 77772162,
     "tags": [
@@ -362,7 +362,7 @@
     "id": 78780064,
     "rel": "gor2",
     "offsets": [
-      "0x24630"
+      "0x24628"
     ],
     "vanilla_item": 77772177,
     "tags": [
@@ -378,7 +378,7 @@
     "id": 78780065,
     "rel": "gor2",
     "offsets": [
-      "0x24564"
+      "0x2455C"
     ],
     "vanilla_item": 77772177,
     "tags": [
@@ -394,7 +394,7 @@
     "id": 78780066,
     "rel": "gor2",
     "offsets": [
-      "0x24658"
+      "0x24650"
     ],
     "vanilla_item": 77772177,
     "tags": [
@@ -410,7 +410,7 @@
     "id": 78780067,
     "rel": "gor2",
     "offsets": [
-      "0x24680"
+      "0x24678"
     ],
     "vanilla_item": 77772177,
     "tags": [
@@ -426,7 +426,7 @@
     "id": 78780068,
     "rel": "gor2",
     "offsets": [
-      "0x24588"
+      "0x24580"
     ],
     "vanilla_item": 77772177,
     "tags": [
@@ -442,7 +442,7 @@
     "id": 78780069,
     "rel": "gor2",
     "offsets": [
-      "0x24ED4"
+      "0x24ECC"
     ],
     "vanilla_item": 77772013,
     "tags": [
@@ -457,7 +457,7 @@
     "id": 78780070,
     "rel": "gor2",
     "offsets": [
-      "0x274B4"
+      "0x274AC"
     ],
     "vanilla_item": 77772199,
     "tags": [
@@ -473,7 +473,7 @@
     "id": 78780072,
     "rel": "gor2",
     "offsets": [
-      "0x2E454"
+      "0x2E44C"
     ],
     "vanilla_item": 77772045,
     "tags": [
@@ -489,7 +489,7 @@
     "id": 78780073,
     "rel": "gor2",
     "offsets": [
-      "0x2E444"
+      "0x2E43C"
     ],
     "vanilla_item": 77772049,
     "tags": [
@@ -505,7 +505,7 @@
     "id": 78780080,
     "rel": "gor2",
     "offsets": [
-      "0x2E44C"
+      "0x2E444"
     ],
     "vanilla_item": 77772108,
     "tags": [
@@ -521,7 +521,7 @@
     "id": 78780082,
     "rel": "gor2",
     "offsets": [
-      "0x301B8"
+      "0x301B0"
     ],
     "vanilla_item": 77772120,
     "tags": [
@@ -536,7 +536,7 @@
     "id": 78780089,
     "rel": "gor2",
     "offsets": [
-      "0x31160"
+      "0x31158"
     ],
     "vanilla_item": 77772162,
     "tags": [
@@ -552,7 +552,7 @@
     "id": 78780090,
     "rel": "gor2",
     "offsets": [
-      "0x3113C"
+      "0x31134"
     ],
     "vanilla_item": 77772162,
     "tags": [
@@ -568,7 +568,7 @@
     "id": 78780091,
     "rel": "gor2",
     "offsets": [
-      "0x31094"
+      "0x3108C"
     ],
     "vanilla_item": 77772177,
     "tags": [
@@ -584,7 +584,7 @@
     "id": 78780092,
     "rel": "gor2",
     "offsets": [
-      "0x310BC"
+      "0x310B4"
     ],
     "vanilla_item": 77772177,
     "tags": [
@@ -600,7 +600,7 @@
     "id": 78780093,
     "rel": "gor2",
     "offsets": [
-      "0x310E4"
+      "0x310DC"
     ],
     "vanilla_item": 77772177,
     "tags": [
@@ -616,7 +616,7 @@
     "id": 78780094,
     "rel": "gor2",
     "offsets": [
-      "0x3111C"
+      "0x31114"
     ],
     "vanilla_item": 77772177,
     "tags": [
@@ -632,7 +632,7 @@
     "id": 78780096,
     "rel": "gor2",
     "offsets": [
-      "0x2E434"
+      "0x2E42C"
     ],
     "vanilla_item": 77772191,
     "tags": [
@@ -648,7 +648,7 @@
     "id": 78780098,
     "rel": "gor2",
     "offsets": [
-      "0x2E45C"
+      "0x2E454"
     ],
     "vanilla_item": 77772195,
     "tags": [
@@ -664,7 +664,7 @@
     "id": 78780102,
     "rel": "gor2",
     "offsets": [
-      "0x2E43C"
+      "0x2E434"
     ],
     "vanilla_item": 77772209,
     "tags": [
@@ -680,7 +680,7 @@
     "id": 78780103,
     "rel": "gor",
     "offsets": [
-      "0x31998"
+      "0x31990"
     ],
     "vanilla_item": 77772177,
     "tags": [
@@ -697,7 +697,7 @@
     "id": 78780104,
     "rel": "gor",
     "offsets": [
-      "0x31984"
+      "0x3197C"
     ],
     "vanilla_item": 77772177,
     "tags": [
@@ -8152,8 +8152,8 @@
     "id": 78780989,
     "rel": "gor2",
     "offsets": [
-      "0x1A190",
-      "0x1A2D4"
+      "0x1A188",
+      "0x1A2CC"
     ],
     "vanilla_item": 77772000,
     "tags": [
@@ -8170,7 +8170,7 @@
     "id": 78780990,
     "rel": "gor",
     "offsets": [
-      "0x29F08"
+      "0x29F00"
     ],
     "vanilla_item": 77772231,
     "tags": [
@@ -8186,7 +8186,7 @@
     "id": 78780991,
     "rel": "gor",
     "offsets": [
-      "0x21034"
+      "0x2102C"
     ],
     "vanilla_item": 77772000,
     "tags": [
@@ -8202,7 +8202,7 @@
     "id": 78780992,
     "rel": "gor",
     "offsets": [
-      "0x20FAC"
+      "0x20FA4"
     ],
     "vanilla_item": 77772232,
     "tags": [
@@ -8218,7 +8218,7 @@
     "id": 78780993,
     "rel": "gor2",
     "offsets": [
-      "0x1B61C"
+      "0x1B614"
     ],
     "vanilla_item": 77772000,
     "tags": [
@@ -8234,7 +8234,7 @@
     "id": 78780994,
     "rel": "gor",
     "offsets": [
-      "0x221E0"
+      "0x221D8"
     ],
     "vanilla_item": 77772000,
     "tags": [
@@ -8250,7 +8250,7 @@
     "id": 78780995,
     "rel": "gor",
     "offsets": [
-      "0x213EC"
+      "0x213E4"
     ],
     "vanilla_item": 77772000,
     "tags": [
@@ -8266,7 +8266,7 @@
     "id": 78780996,
     "rel": "gor",
     "offsets": [
-      "0x11454"
+      "0x1144C"
     ],
     "vanilla_item": 77772000,
     "tags": [
@@ -8320,7 +8320,7 @@
     "id": 78780999,
     "rel": "gor",
     "offsets": [
-      "0x28858"
+      "0x28850"
     ],
     "vanilla_item": 77772204,
     "tags": [
@@ -8354,7 +8354,7 @@
     "id": 78781001,
     "rel": "gor2",
     "offsets": [
-      "0x299D4"
+      "0x299CC"
     ],
     "vanilla_item": 77772000,
     "tags": [
@@ -8779,8 +8779,8 @@
     "id": 78781026,
     "rel": "gor",
     "offsets": [
-      "0x28BD0",
-      "0x28E14"
+      "0x28BC8",
+      "0x28E0C"
     ],
     "vanilla_item": 77772220,
     "tags": [
@@ -8798,7 +8798,7 @@
     "id": 78781027,
     "rel": "gor",
     "offsets": [
-      "0x29000"
+      "0x28FF8"
     ],
     "vanilla_item": 77772222,
     "tags": [
@@ -8866,8 +8866,8 @@
     "id": 78781031,
     "rel": "gor",
     "offsets": [
-      "0x2BA40",
-      "0x2BACC"
+      "0x2BA38",
+      "0x2BAC4"
     ],
     "vanilla_item": 77772225,
     "tags": [
@@ -8885,7 +8885,7 @@
     "id": 78781032,
     "rel": "gor2",
     "offsets": [
-      "0x23FA8"
+      "0x23FA0"
     ],
     "vanilla_item": 77772211,
     "tags": [
@@ -8902,7 +8902,7 @@
     "id": 78781033,
     "rel": "gor2",
     "offsets": [
-      "0x283D0"
+      "0x283C8"
     ],
     "vanilla_item": 77772241,
     "tags": [
