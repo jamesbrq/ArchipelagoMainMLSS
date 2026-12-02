@@ -8,6 +8,15 @@
 - A copy of Paper Mario: The Thousand-Year Door in .iso format: the US, European or Japanese release
 	- This can not be a .ciso or .nkit.iso (or nkit.rvz) file as the data will not be structured properly
 
+### About the Japanese release
+
+The original Japanese release of the game is known to be much buggier and less polished than the US and European
+releases, which came out later and fixed many of its problems. The randomizer fixes the crashes and softlocks that
+affect it, gives it the US cooking recipes (so the cooking logic is the same on every version), and brings over some of
+the US quality-of-life changes, such as the badge and recipe log counters and the equipped-badge marker when selling
+badges. Other differences from the Japanese release remain, including its vanilla glitches. If you want the smoothest
+experience, play the US or European release.
+
 ## Installing the APWorld
 
 Place the TTYD apworld in the `custom_worlds` folder of your Archipelago installation. You will only need one copy of this file, specifically in `custom_worlds`.

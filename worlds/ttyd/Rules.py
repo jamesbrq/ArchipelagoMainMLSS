@@ -350,8 +350,9 @@ BOSS_ARENA_INFO: dict[str, tuple[typing.Optional[int], list[str]]] = {
     "btlgrp_las_las_28_koopa":         (78780637, ["Tattle: Bowser", "Tattle: Kammy Koopa"]),
     "btlgrp_las_las_28_batten_leader": (78780637, ["Tattle: Sir Grodus", "Tattle: Grodus X"]),
     "btlgrp_las_las_29_black_peach_1": (None, ["Tattle: Shadow Queen"]),
-    "btlgrp_las_las_29_black_peach_2": (None, ["Tattle: Shadow Queen", "Tattle: Beldam", "Tattle: Marilyn",
-                                               "Tattle: Vivian"]),
+    # Phase 2's group is the Shadow Queen alone (her hands are spawned by her script); no Siren is in it, so a
+    # Siren tattle can't be had wherever this group is placed
+    "btlgrp_las_las_29_black_peach_2": (None, ["Tattle: Shadow Queen"]),
     "btlgrp_mri_mri_mb":               (78780232, ["Tattle: Magnus von Grapple"]),
     "btlgrp_muj_muj_kanbu":            (78780511, ["Tattle: Lord Crump"]),
     "btlgrp_muj_muj_cortez":           (78780511, ["Tattle: Cortez"]),
